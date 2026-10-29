@@ -1,0 +1,17 @@
+# Title -> new file -> prologue (Kersti calling Mario)
+wait 38
+hold START 0.3   # title -> file select (input is taken from ~38 s)
+wait 5
+hold A 0.3       # empty file 1 -> "Creating a file..."
+wait 10
+hold A 0.3       # "File created."
+wait 4
+hold A 0.3       # start the file
+wait 15
+hold A 0.3
+wait 3
+hold A 0.3
+wait 3
+hold A 0.3
+wait 3
+hold A 0.3

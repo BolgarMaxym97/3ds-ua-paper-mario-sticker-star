@@ -1,0 +1,9 @@
+work/
+dist/
+.venv/
+__pycache__/
+.DS_Store
+.idea/
+.claude/
+tools/decrypt_cia.py
+*.iml
