@@ -593,8 +593,8 @@ TEXTURES.update({
     ]),
     "lg_ui_sv_menu": Texture("Lang", [
         Label((6, 82, 70, 101), "Час гри", W, bold=0.3, align="left", room=(6, 82, 92, 101)),
-        Word((34, 100, 94, 125), "НОВИЙ", "chunky", outline=1.4, shadow=0.8, room=(20, 100, 108, 125)),
-        Word((34, 126, 94, 152), "НОВИЙ", "chunky", outline=1.4, shadow=0.8, room=(20, 126, 108, 152)),
+        Word((34, 100, 94, 125), "НОВА ГРА", "chunky", outline=1.4, shadow=0.8, room=(20, 100, 108, 125)),
+        Word((34, 126, 94, 152), "НОВА ГРА", "chunky", outline=1.4, shadow=0.8, room=(20, 126, 108, 152)),
         Label((51, 160, 104, 180), "Назад", TEAL, size=11, bold=0.4, room=(51, 160, 106, 180)),
         Label((24, 194, 104, 215), "Видалити", GOLD, size=11, bold=0.4, room=(22, 194, 106, 215)),
         Label((24, 228, 104, 249), "Копіювати", GOLD, size=11, bold=0.4, room=(22, 228, 106, 249)),
