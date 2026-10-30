@@ -1,6 +1,6 @@
 """Drive the Azahar emulator for screen checks of the patch (macOS, local testing only).
 
-    .venv/bin/python tools/emu/azahar.py install                  # dist patch -> Azahar's LayeredFS mods
+    .venv/bin/python tools/emu/azahar.py install                  # code.ips -> exefs mod, ua/ -> emulated SD
     .venv/bin/python tools/emu/azahar.py play <script> <out_dir> name@seconds...
     .venv/bin/python tools/emu/azahar.py shot out.png             # screenshot now, both screens 400x480
     .venv/bin/python tools/emu/azahar.py stop
@@ -34,7 +34,9 @@ import movie  # noqa: E402
 
 TID = "00040000000A5F00"
 AZAHAR = Path(os.environ.get("AZAHAR_DIR", ROOT.parent / "azahar-macos-universal-2126.2"))
-MODS = Path.home() / "Library/Application Support/Azahar/load/mods" / TID
+DATA = Path.home() / "Library/Application Support/Azahar"
+MODS = DATA / "load/mods" / TID
+SD_TITLE = DATA / "sdmc/luma/titles" / TID
 TEMPLATE = ROOT / "work/emu/template.ctm"
 MOVIE = ROOT / "work/emu/play.ctm"
 
@@ -43,11 +45,15 @@ from AzaharRPC import AzaharRPC  # noqa: E402
 
 
 def install() -> None:
-    src = ROOT / "dist/eur/luma/titles" / TID / "romfs"
-    if MODS.exists():
-        shutil.rmtree(MODS)
-    shutil.copytree(src, MODS / "romfs")
-    print(f"installed {src.relative_to(ROOT)} -> {MODS}")
+    """code.ips as an exefs mod, the files where the patched code looks: the emulated SD card."""
+    src = ROOT / "dist/eur/luma/titles" / TID
+    for old in (MODS, SD_TITLE):
+        if old.exists():
+            shutil.rmtree(old)
+    (MODS / "exefs").mkdir(parents=True)
+    shutil.copy(src / "code.ips", MODS / "exefs/code.ips")
+    shutil.copytree(src / "ua", SD_TITLE / "ua")
+    print(f"installed {src.relative_to(ROOT)} -> {MODS}, {SD_TITLE}")
 
 
 def stop() -> None:

@@ -1,13 +1,17 @@
-"""Build the Luma LayeredFS patch from the translation, the glyphs and the pictures.
+"""Build the Luma patch from the translation, the glyphs and the pictures.
 
     .venv/bin/python tools/build.py [--repack]
 
 Reads the user's own romfs dump (work/<TID>/romfs) and ships only the files it changes.
 Output: dist/eur/luma/titles/<TID>/
-    romfs/messages/EU_English/<name>.msbt   every message file with a translated message
-    romfs/Font/pop_*.bcfnz                  the fonts, once src/glyphs/<font>/ has glyphs to add
-    romfs/Lang/EUR_en*.bin,                 the picture packs, once src/textures/<pack>/<texture>.png
-    romfs/NWTexture/EUR_en*.bin             replaces one of their textures
+    ua/messages/EU_English/<name>.msbt      every message file with a translated message
+    ua/Font/pop_*.bcfnz                     the fonts, once src/glyphs/<font>/ has glyphs to add
+    ua/Lang/EUR_en*.bin,                    the picture packs, once src/textures/<pack>/<texture>.png
+    ua/NWTexture/EUR_en*.bin                replaces one of their textures
+    ua/Effect/main/EUR_en.bctez             the action badges and speech bubbles
+    code.ips                                makes the game read exactly those over its RomFS
+                                            (codepatch.py); not a romfs/ folder - Luma's LayeredFS
+                                            slows every load
     locale.txt                              forces the game onto English - the slot the Ukrainian
                                             text replaces - whatever the console's language is
 
@@ -31,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import bcfnt  # noqa: E402
 import blz  # noqa: E402
 import cgfx  # noqa: E402
+import codepatch  # noqa: E402
 import langpack  # noqa: E402
 import msbt  # noqa: E402
 from extract import LANG, MESSAGES, ROOT, TID, romfs  # noqa: E402
@@ -141,13 +146,14 @@ def main() -> None:
         shutil.rmtree(title)
     outputs = build_messages() | build_fonts(repack) | build_packs(repack) | build_cgfx_files()
     for rel, data in outputs.items():
-        dst = title / "romfs" / rel
+        dst = title / codepatch.SD_DIR / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes(data)
         original = (romfs() / rel).stat().st_size
         grown = f"  (+{len(data) - original} over the original)" if len(data) > original else ""
         print(f"{dst.relative_to(ROOT)}: {len(data)} bytes{grown}")
-    title.mkdir(parents=True, exist_ok=True)
+    (title / "code.ips").write_bytes(codepatch.build(list(outputs)))
+    print(f"{(title / 'code.ips').relative_to(ROOT)}: selective RomFS redirection")
     (title / "locale.txt").write_text(LOCALE + "\n")
     print(f"{(title / 'locale.txt').relative_to(ROOT)}: {LOCALE}")
 

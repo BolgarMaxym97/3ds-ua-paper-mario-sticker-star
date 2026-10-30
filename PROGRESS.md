@@ -1,6 +1,6 @@
 # Стан українізатора Paper Mario: Sticker Star (на 2026-10-29)
 
-Патч Luma LayeredFS для **Paper Mario: Sticker Star**, EUR, Title ID `00040000000A5F00` (`CTR-P-AG5P`, v0.0.0).
+Патч Luma (`code.ips` + файли в `ua/`) для **Paper Mario: Sticker Star**, EUR, Title ID `00040000000A5F00` (`CTR-P-AG5P`, v0.0.0).
 Повний план — `~/Work/ObsidianVault/Work/Pet/paper-mario-sticker-star-3ds-ua/2026-10-29-plan.md`,
 технічні знахідки — `INVENTORY.md` там само. Скріни тестування — `work/screens/<етап>/`.
 
@@ -19,6 +19,7 @@
 | 9 | Текстури з написами | ✅ (на перевірці в грі) |
 | 10 | Аудит | ✅ |
 | 11 | Тест і реліз 1.0.0 | ✅ |
+| 11.1 | **1.0.1: `code.ips` замість LayeredFS `romfs/`** (швидкодія на Old 3DS) | ✅ (Old 3DS — швидко) |
 | 12 | Каталог 3ds-ua-hub | ⏭ наступний |
 
 ## Етап 1 — підсумок
@@ -176,6 +177,25 @@
   - хвіст «р» у «Маріо» залазив у ділянку «ОЗ» (з рядка 40) — жовта крапка над «ОЗ»; «Маріо» вписано до рядка 37;
   - «У» мала зайвий пробіл після себе: звужено, без відступу після гліфа, як Y/V шрифту.
 - `tools/package.py` → `dist/3ds-ua-paper-mario-sticker-star-eur-1.0.0.zip`, нотатки — `releases/release-1.0.0.md`.
+
+## 1.0.1 — `code.ips` замість LayeredFS `romfs/` (2026-10-30)
+
+- Та сама проблема, що в Kirby: Planet Robobot і Zelda: A Link Between Worlds: з текою `romfs` Luma перед
+  **кожним** `rom:`-файлом шукає його на SD (`romfsredir.s`), і на Old 3DS це сповільнює кожне завантаження
+  (там — навіть з одним незміненим файлом у `romfs`).
+- Тепер `code.ips` (`src/codepatch/redirect.s`, `tools/codepatch.py`) — схема Kirby: власний хук на
+  fsOpenFileDirectly / fsTryOpenFile, SD-карта лише для шляхів, чий FNV-1a-хеш (UTF-16) є в таблиці після коду —
+  рівно файли `ua/` (47). Адреси — з code.bin EUR v0 шаблонами Luma (`findLayeredFsSymbols`): fsOpenFileDirectly
+  `0x17510`, fsTryOpenFile `0x1B57C4`, fsMountArchive `0x333B4`, fsRegisterArchive `0x1B4B40`; payload за
+  `.text` (`0x2D6BB8`, вільно 1096 байт), разом із таблицею 548 байт, `code.ips` 579 байт.
+- Azahar з `Service.FS:Trace`, прохід `newgame.txt`: на SD гра пішла **10** разів — усі наші файли (шрифти,
+  `Lang`, `Effect`, 5 MSBT), жодного марного звернення; текст і шрифт українські. Скріни `work/screens/12-codeips/`.
+- Old 3DS (Luma 13.4): старт і переходи швидкі.
+- **Не можна** `romfs/` і `code.ips` разом: Luma ставить свій хук на те саме місце → гра падає. Ручне
+  оновлення з 1.0.0 — спершу видалити стару теку.
+- `code.ips` прив'язаний до коду гри без оновлень (адреси перевіряє `codepatch.py`); у хабі `game_version = 0`.
+- Azahar: `tools/emu/azahar.py install` кладе `code.ips` в `load/mods/<TID>/exefs/`, `ua/` — у `sdmc/luma/titles/<TID>/`.
+- `package.py` збирає ще й `dist/hub/<версія>/eur.zip` (з `check.txt`, фіксовані дати → стабільний sha256).
 
 ## Як продовжити
 

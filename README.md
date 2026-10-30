@@ -54,8 +54,10 @@
            └── 00040000000A5F00/   ← скопіюйте лише цю теку з архіву
    ```
 
-   Якщо тека `00040000000A5F00` на карті вже є — там інший мод для цієї гри. Перенесіть її в інше місце, перш
-   ніж копіювати.
+   Якщо тека `00040000000A5F00` на карті вже є — там інший мод для цієї гри або попередня версія
+   українізатора. Попередню версію видаліть, інший мод перенесіть в інше місце, перш ніж копіювати.
+   **Оновлюєтеся з 1.0.0 вручну — спершу видаліть стару теку:** її `romfs` разом із новим `code.ips`
+   не дасть грі запуститися.
 3. Поверніть карту в консоль і запустіть гру.
 
 Мову консолі міняти не треба: гра сама вмикається українською (замість англійської).
@@ -78,19 +80,24 @@
 
 ## Як це працює
 
-Luma3DS уміє підміняти файли гри файлами з SD-карти (LayeredFS). Рушій Intelligent Systems тримає текст у
-звичайних MSBT, а шрифти й текстури — у файлах, стиснутих BLZ. Патч замінює:
+Рушій Intelligent Systems тримає текст у звичайних MSBT, а шрифти й текстури — у файлах, стиснутих BLZ. Патч
+замінює (файли лежать у теці `ua/`):
 
-- `romfs/messages/EU_English/*.msbt` — увесь текст гри, українською на місці англійської;
-- `romfs/Font/pop_120px.bcfnz`, `pop_240px.bcfnz` — шрифти BCFNT з кирилицею. У меншому шрифті місця на листі
+- `messages/EU_English/*.msbt` — увесь текст гри, українською на місці англійської;
+- `Font/pop_120px.bcfnz`, `pop_240px.bcfnz` — шрифти BCFNT з кирилицею. У меншому шрифті місця на листі
   гліфів немає, тож кілька літер займають клітинки символів, яких в англійському тексті немає (`¤ ¦ ¯ ¸ Þ þ`),
   а літери, однакові з латиницею (А, В, Е, К, М, Н, О, Р, С, Т, Х, І…), беруть латинські гліфи;
-- `romfs/Lang/EUR_en.bin` + `EUR_en_info.bin` — пакет текстур із написами (CGFX), перемальованих під кирилицю;
-- `romfs/Effect/main/EUR_en.bctez` — текстури підказок дій і бульбашок;
+- `Lang/EUR_en.bin` + `EUR_en_info.bin` — пакет текстур із написами (CGFX), перемальованих під кирилицю;
+- `Effect/main/EUR_en.bctez` — текстури підказок дій і бульбашок;
 - `locale.txt` змушує гру завжди вибирати англійську мову, на місці якої тепер українська.
 
-Обходи для Luma3DS 13.4 (як у [Metroid: Samus Returns](https://github.com/BolgarMaxym97/metroid-samus-returns-3ds-ua))
-не потрібні: усі функції файлової системи, які шукає LayeredFS, у коді гри є.
+**Чому `ua/` і `code.ips`, а не тека `romfs` для LayeredFS Luma.** З текою `romfs` Luma перед **кожним** файлом,
+який відкриває гра, спершу шукає його на SD-карті, і на Old 3DS кожне завантаження стає довшим — навіть коли в
+`romfs` лежить один незмінений файл (так було в українізаторах Kirby: Planet Robobot і Zelda: A Link Between
+Worlds). `code.ips` (`src/codepatch/redirect.s`) ставить у гру власну підміну: на SD-карті шукаються лише ті
+файли, які замінює патч (перелік хешів їхніх шляхів вшито в `code.ips`), а решту гра відкриває напряму, як без
+патча. Luma застосовує `code.ips` за тим самим перемикачем «Enable game patching». `code.ips` прив'язаний до
+коду гри EUR без оновлень; `tools/codepatch.py` перевіряє адреси.
 
 ## Збірка з джерел
 
@@ -118,8 +125,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -r requiremen
 | `tools/glyphs.py` | малює кирилицю штрихами з параметрів шрифту гри |
 | `tools/textures.py`, `stickerfont.py` | перемальовують написи на текстурах у стилі гри |
 | `tools/validate.py` | перевіряє теги, гліфи, ширину рядків у пікселях, кількість рядків і переноси |
+| `src/codepatch/redirect.s` | підміна файлів у коді гри: SD-карта лише для файлів патча (таблиця хешів шляхів) |
+| `tools/codepatch.py` | збирає `redirect.s` у `code.ips` (потрібен clang з Xcode) |
 | `tools/build.py` | збирає патч у `dist/eur/` |
-| `tools/package.py` | перевіряє, збирає й пакує архів релізу (`src/release/README.txt` усередині) |
+| `tools/package.py` | перевіряє, збирає й пакує архів релізу (`src/release/README.txt` усередині) та zip для 3DS UA Hub |
 | `tools/msbt.py`, `bcfnt.py`, `blz.py`, `cgfx.py`, `langpack.py` | формати гри (читання й запис) |
 | `tools/emu/` | перевірка на екрані в емуляторі Azahar (TAS-рух + скріншоти) |
 | `tools/dev/` | допоміжні скрипти для перекладу |
@@ -130,8 +139,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -r requiremen
 
 ## In English
 
-**Ukrainian translation of Paper Mario: Sticker Star for the Nintendo 3DS**, shipped as a Luma3DS LayeredFS
-patch: the whole game — the story and dialogue of all six worlds, Decalburg, menus, battles and the Battle
+**Ukrainian translation of Paper Mario: Sticker Star for the Nintendo 3DS**, shipped as a Luma3DS game patch
+(`code.ips` plus the replaced files in `ua/`): the whole game — the story and dialogue of all six worlds, Decalburg, menus, battles and the Battle
 Spinner, the album, the sticker help and museum (jokes included), the Snifit quiz show, newspapers, songs and
 the job titles in the credits. The game has no Cyrillic, so the whole Ukrainian alphabet, with real
 `і ї є ґ ʼ`, is drawn into both sizes of its handwritten font, and 50 textures with lettering are redrawn in
@@ -142,12 +151,17 @@ both, in any order.
 
 **Requirements:** any 3DS/2DS model with Luma3DS (tested on 13.4) and *Enable game patching* turned on; the
 **EUR** version of the game (`00040000000A5F00`), cartridge or digital. The patch takes the English language
-slot. No Luma 13.4 workaround is needed: the game's code has all the fs functions LayeredFS looks for.
+slot.
 
 **Install:** download the archive from [Releases](../../releases) and copy **only the `00040000000A5F00`
 folder** from the archive's `luma/titles/` into `luma/titles/` on the SD card (create `titles` if it is
 missing). Do not replace the SD card's `luma` folder with the archive's one — that wipes the Luma settings and
-any other mods. **Uninstall:** delete `luma/titles/00040000000A5F00`.
+any other mods. **Updating from 1.0.0 by hand:** delete the old folder first — its `romfs` next to the new
+`code.ips` keeps the game from starting. **Uninstall:** delete `luma/titles/00040000000A5F00`.
+
+Why `code.ips` and not a LayeredFS `romfs` folder: with one, Luma looks for every file the game opens on the SD
+card first, which slows every load on Old 3DS. The patch's own hook (`src/codepatch/redirect.s`) checks the SD
+card only for the files it replaces (a table of their path hashes).
 
 The electronic manual is not translated; the logo, the title-screen copyright, the BOWSER tapes, digits,
 icons and the names in the credits stay in English. Building from source needs your own decrypted EUR dump in
