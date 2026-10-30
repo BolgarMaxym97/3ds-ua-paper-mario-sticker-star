@@ -104,6 +104,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -r requiremen
 .venv/bin/python tools/check_formats.py    # round-trip усіх форматів на вашому дампі
 .venv/bin/python tools/validate.py         # теги, гліфи, ширина рядків у пікселях, переноси, русизми
 .venv/bin/python tools/build.py            # → dist/eur/luma/titles/00040000000A5F00/
+.venv/bin/python tools/package.py          # validate + build + zip релізу → dist/
 ```
 
 | Файл | Що робить |
@@ -118,6 +119,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -r requiremen
 | `tools/textures.py`, `stickerfont.py` | перемальовують написи на текстурах у стилі гри |
 | `tools/validate.py` | перевіряє теги, гліфи, ширину рядків у пікселях, кількість рядків і переноси |
 | `tools/build.py` | збирає патч у `dist/eur/` |
+| `tools/package.py` | перевіряє, збирає й пакує архів релізу (`src/release/README.txt` усередині) |
 | `tools/msbt.py`, `bcfnt.py`, `blz.py`, `cgfx.py`, `langpack.py` | формати гри (читання й запис) |
 | `tools/emu/` | перевірка на екрані в емуляторі Azahar (TAS-рух + скріншоти) |
 | `tools/dev/` | допоміжні скрипти для перекладу |

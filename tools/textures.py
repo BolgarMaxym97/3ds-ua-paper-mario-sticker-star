@@ -554,8 +554,9 @@ TEXTURES.update({
         Label((200, 14, 300, 48), "Готово!", W, D, 1.4, size=13, bold=0.5),
         Label((18, 58, 74, 84), "Назад", TEAL, size=11, bold=0.4, src=(200, 236)),
         Label((104, 58, 168, 84), "Тікати", GOLD, size=11, bold=0.4),
-        Label((364, 9, 458, 28), "Закрити альбом", W, size=9.5, bold=0.3, align="left", room=(364, 9, 492, 28)),
-        Label((364, 30, 458, 48), "Відкрити альбом", W, size=9.5, bold=0.3, align="left", room=(364, 30, 492, 48)),
+        # the game shows these two bars only up to about x 460 (the screen edge)
+        Label((364, 9, 458, 28), "Закрити", W, size=9.5, bold=0.3, align="left", room=(364, 9, 458, 28)),
+        Label((364, 30, 458, 48), "Альбом", W, size=9.5, bold=0.3, align="left", room=(364, 30, 458, 48)),
         Label((389, 63, 488, 83), "Сортувати наліпки", W, size=9.5, bold=0.3, align="left", room=(389, 63, 496, 83)),
         Label((2, 100, 68, 126), "Наліпки", W, D, 1.3, size=11, bold=0.5),
         Label((76, 100, 140, 126), "Шматки", W, D, 1.3, size=11, bold=0.5),
@@ -565,7 +566,7 @@ TEXTURES.update({
     "lg_ui_bk_status": Texture("Lang", [
         # sticker-style labels: fill, a thin dark line, a white edge outside it (colours of the original)
         Label((0, 0, 116, 43), "Маріо", (225, 45, 10), (38, 19, 11), 2.4, font="chunky", fill2=(255, 205, 30),
-              outer=(235, 235, 235), outer_width=1.4, room=(4, 4, 114, 41)),
+              outer=(235, 235, 235), outer_width=1.4, room=(4, 1, 114, 31)),  # ink must end by row 38, as Mario's: the HP label starts at row 40
         Label((20, 44, 58, 70), "ОЗ", (246, 122, 138), (89, 45, 55), 1.0, font="bouncy", fill2=(226, 96, 112),
               outer=(243, 243, 243), outer_width=1.6, align="left", size=13.5, room=(20, 44, 128, 70)),
         Label((20, 70, 80, 97), "Монети", (176, 232, 76), (46, 52, 40), 1.0, font="bouncy", fill2=(132, 202, 52),
@@ -576,7 +577,9 @@ TEXTURES.update({
               outer=(245, 245, 245), outer_width=1.6, align="left", size=13.5, room=(20, 123, 128, 150)),
         # plain labels: cream letters, dark outline
         Label((0, 152, 128, 181), "Місцевість", (246, 244, 222), (39, 36, 7), 1.5, bold=0.8, size=13),
-        Label((0, 181, 128, 222), "Королівські\nналіпки", (246, 242, 242), (46, 31, 31), 1.5, bold=0.8, size=12),
+        # shown only up to x 96
+        Label((0, 181, 128, 222), "Королівські\nналіпки", (246, 242, 242), (46, 31, 31), 1.5, bold=0.8, size=12,
+              room=(0, 181, 92, 222)),
     ]),
     "lg_ui_bt_help": Texture("Lang", [
         Label((44, 44, 112, 63), "Деталі", INK, size=11, bold=0.4, align="left", room=(44, 44, 118, 63)),
@@ -592,8 +595,9 @@ TEXTURES.update({
         Label((180, 92, 236, 116), "Далі", PINK, size=10, bold=0.35, align="left"),
     ]),
     "lg_ui_sv_menu": Texture("Lang", [
-        Label((6, 82, 70, 101), "Час гри", W, bold=0.3, align="left", room=(6, 82, 92, 101)),
-        Word((34, 100, 94, 125), "НОВА ГРА", "chunky", outline=1.4, shadow=0.8, room=(20, 100, 108, 125)),
+        # the play time follows at a fixed place: no wider or taller than "Play Time" (x 11-63)
+        Label((6, 82, 70, 101), "Час гри", W, size=10, bold=0.3, align="left", room=(9, 84, 64, 99)),
+        Word((34, 100, 94, 127), "НОВА ГРА", "chunky", outline=1.4, shadow=0.8, room=(20, 100, 108, 127)),
         Word((34, 126, 94, 152), "НОВА ГРА", "chunky", outline=1.4, shadow=0.8, room=(20, 126, 108, 152)),
         Label((51, 160, 104, 180), "Назад", TEAL, size=11, bold=0.4, room=(51, 160, 106, 180)),
         Label((24, 194, 104, 215), "Видалити", GOLD, size=11, bold=0.4, room=(22, 194, 106, 215)),

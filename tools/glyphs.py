@@ -225,7 +225,7 @@ DRAWN = {
                   breve(8.5, CAP - 4.6)],
     "Л": lambda: letter_l(1.8, 14.5, CAP, BASE),
     "П": lambda: [stem(2, CAP, BASE), stem(14, CAP, BASE), [(2, CAP), (14, CAP)]],
-    "У": lambda: letter_u(1.8, 16.5, CAP, BASE),
+    "У": lambda: letter_u(1.8, 15.5, CAP, BASE),
     "Ф": lambda: letter_f(9.5, 7.6, CAP - 1.6, BASE + 1.4, (CAP + BASE) / 2, 4.6),
     "Ц": lambda: letter_ts(2, 14, CAP, BASE),
     "Ч": lambda: letter_ch(1.8, 14, CAP, BASE),
@@ -261,6 +261,10 @@ DRAWN = {
     "ю": lambda: letter_yu(2, 18.5, XH, BASE),
     "я": lambda: letter_ya(1.8, 12.5, XH, BASE),
 }
+
+# letters whose open side leaves a gap before the next one: no space after the ink, as the
+# font's own Y and V
+TIGHT = "У"
 
 # letters made from a glyph of the font itself: (source, mirror, extra strokes)
 FROM_FONT = {
@@ -318,7 +322,7 @@ def make(size: str, char: str) -> tuple[np.ndarray, tuple[int, int, int]]:
     cols = np.where(a4.any(axis=0))[0]
     a4 = np.roll(a4, -int(cols[0]), axis=1)
     glyph_width = int(cols[-1] - cols[0] + 1)
-    return a4, (left, glyph_width, left + glyph_width + 1)
+    return a4, (left, glyph_width, left + glyph_width + (0 if char in TIGHT else 1))
 
 
 def load_source() -> dict[str, bcfnt.Font]:
