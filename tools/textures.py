@@ -505,7 +505,9 @@ TEXTURES: dict[str, Texture] = {
     "lg_ad_gameover": Texture("Lang", [Word((0, 0, 256, 64), "КІНЕЦЬ ГРИ", "round", outline=2, shadow=1)]),
     "lg_ad_goal": Texture("Lang", [Word((0, 0, 256, 128), "ФІНІШ!")]),
     "lg_ad_home": Texture("Lang", [Label((56, 22, 200, 62), "Натисни {i}, щоб повернутися\nдо меню HOME.", W, bold=0.4,
-                                         room=(4, 22, 252, 62), icon=(104, 26, 123, 44))]),
+                                         room=(4, 22, 252, 62), icon=(104, 26, 123, 44)),
+                                   # the translator's credit in the empty band above the HOME hint
+                                   Label((4, 6, 252, 18), "переклад: Bolhar Maksym", (110, 110, 110), size=9, bold=0.1)]),
     "lg_ad_press_start": Texture("Lang", [Word((0, 0, 256, 64), "Натисни START", "chunky", outline=2, shadow=1)]),
     "lg_ad_royalseal_get": Texture("Lang", [Word((0, 0, 512, 128), "Є Королівська наліпка!", "chunky")]),
     "lg_eff_billi_nice": Texture("Lang", [Word((0, 0, 256, 64), "ЧУДОВИЙ УДАР!", "Comfortaa.ttf", outline=0,
